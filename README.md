@@ -1,5 +1,11 @@
 # SAR-YOLO 创新方案部署与运行指南
 
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![PyTorch](https://img.shields.io/badge/PyTorch-12.4+-orange.svg)
+![License](https://img.shields.io/badge/License-MIT%20(Non--Commercial)-red.svg)
+![Task](https://img.shields.io/badge/Task-Object%20Detection%20%26%20Tracking-green.svg)
+![Domain](https://img.shields.io/badge/Domain-SAR%20Images-purple.svg)
+
 > ⚠️ **注意：开源代码不包含数据集**
 > 
 > 本项目已开源，但出于数据保护原因，未上传相关数据集。
