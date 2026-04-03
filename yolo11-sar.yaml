@@ -1,0 +1,41 @@
+# Innovative SAR YOLO (SAAC + T-FPN + ReID)
+nc: 1 # ship
+scales:
+  # [depth, width, max_channels]
+  n: [0.50, 0.25, 1024] 
+
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, SAAC, [64, 3, 2]] # 0-P1/2 (SAR Anti-Speckle Adaptive Conv)
+  - [-1, 1, SAAC, [128, 3, 2]] # 1-P2/4
+  - [-1, 2, C3k2, [256, False, 0.25]]
+  - [-1, 1, Conv, [256, 3, 2]] # 3-P3/8
+  - [-1, 2, C3k2, [512, False, 0.25]]
+  - [-1, 1, Conv, [512, 3, 2]] # 5-P4/16
+  - [-1, 2, C3k2, [512, True]]
+  - [-1, 1, Conv, [1024, 3, 2]] # 7-P5/32
+  - [-1, 2, C3k2, [1024, True]]
+  - [-1, 1, SPPF, [1024, 5]] # 9
+  - [-1, 2, C2PSA, [1024]] # 10
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 6], 1, Concat, [1]] # cat backbone P4
+  - [-1, 2, C3k2, [512, False]] # 13
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 4], 1, Concat, [1]] # cat backbone P3
+  - [-1, 2, C3k2, [256, False]] # 16 (P3/8-small)
+  - [-1, 1, TFPN_Fusion, [256]] # 17 (T-FPN for P3)
+
+  - [-1, 1, Conv, [256, 3, 2]] # 18
+  - [[-1, 13], 1, Concat, [1]] # 19
+  - [-1, 2, C3k2, [512, False]] # 20 (P4/16-medium)
+  - [-1, 1, TFPN_Fusion, [512]] # 21 (T-FPN for P4)
+
+  - [-1, 1, Conv, [512, 3, 2]] # 22
+  - [[-1, 10, 13], 1, CSAF, [1024]] # 23 (Cross-Scale Attention Fusion)
+  - [-1, 2, C3k2, [1024, True]] # 24 (P5/32-large)
+  - [-1, 1, TFPN_Fusion, [1024]] # 25 (T-FPN for P5)
+
+  - [[17, 21, 25], 1, Detect_ReID, [nc, 128]] # Detect_ReID(P3, P4, P5)

@@ -1,0 +1,11 @@
+# Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ...]
+# Please update the paths below to point to your dataset.
+
+path: ./import_data  # dataset root dir
+train: temporal_train.txt  # 多时相有序训练列表
+val: images/val  # val images (relative to 'path')
+test:  # test images (optional)
+
+# Classes
+names:
+  0: ship

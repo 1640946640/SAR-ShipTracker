@@ -1,0 +1,76 @@
+// YOLO11-SAR Architecture
+digraph {
+	dpi=300 rankdir=TB size="10,12"
+	node [color="#6c757d" fillcolor="#f8f9fa" fontcolor="#333333" fontname=Helvetica fontsize=12 penwidth=1.5 shape=box style="rounded,filled"]
+	edge [arrowsize=0.8 color="#6c757d" penwidth=1.5]
+	subgraph cluster_backbone {
+		color="#adb5bd" fillcolor="#f8f9fa" penwidth=2 style="rounded,dashed"
+		fontcolor="#495057" fontname=Helvetica fontsize=16 label=<<B>Backbone</B>>
+		layer_0 [label=<<B>SAAC</B><BR/><FONT POINT-SIZE='10'>args: 64, 3, 2</FONT>> color="#ffc107" fillcolor="#fff3cd" fontcolor="#856404"]
+		layer_1 [label=<<B>SAAC</B><BR/><FONT POINT-SIZE='10'>args: 128, 3, 2</FONT>> color="#ffc107" fillcolor="#fff3cd" fontcolor="#856404"]
+		layer_2 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 256, False, 0.25</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_3 [label=<<B>Conv</B><BR/><FONT POINT-SIZE='10'>args: 256, 3, 2</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_4 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 512, False, 0.25</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_5 [label=<<B>Conv</B><BR/><FONT POINT-SIZE='10'>args: 512, 3, 2</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_6 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 512, True</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_7 [label=<<B>Conv</B><BR/><FONT POINT-SIZE='10'>args: 1024, 3, 2</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_8 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 1024, True</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_9 [label=<<B>SPPF</B><BR/><FONT POINT-SIZE='10'>args: 1024, 5</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_10 [label=<<B>C2PSA</B><BR/><FONT POINT-SIZE='10'>args: 1024</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+	}
+	subgraph cluster_head {
+		color="#adb5bd" fillcolor="#f8f9fa" penwidth=2 style="rounded,dashed"
+		fontcolor="#495057" fontname=Helvetica fontsize=16 label=<<B>Neck & Head</B>>
+		layer_11 [label=<<B>Upsample</B><BR/><FONT POINT-SIZE='10'>args: None, 2, nearest</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_12 [label=<<B>Concat</B><BR/><FONT POINT-SIZE='10'>args: 1</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_13 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 512, False</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_14 [label=<<B>Upsample</B><BR/><FONT POINT-SIZE='10'>args: None, 2, nearest</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_15 [label=<<B>Concat</B><BR/><FONT POINT-SIZE='10'>args: 1</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_16 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 256, False</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_17 [label=<<B>TFPN_Fusion</B><BR/><FONT POINT-SIZE='10'>args: 256</FONT>> color="#ffc107" fillcolor="#fff3cd" fontcolor="#856404"]
+		layer_18 [label=<<B>Conv</B><BR/><FONT POINT-SIZE='10'>args: 256, 3, 2</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_19 [label=<<B>Concat</B><BR/><FONT POINT-SIZE='10'>args: 1</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_20 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 512, False</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_21 [label=<<B>TFPN_Fusion</B><BR/><FONT POINT-SIZE='10'>args: 512</FONT>> color="#ffc107" fillcolor="#fff3cd" fontcolor="#856404"]
+		layer_22 [label=<<B>Conv</B><BR/><FONT POINT-SIZE='10'>args: 512, 3, 2</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_23 [label=<<B>CSAF</B><BR/><FONT POINT-SIZE='10'>args: 1024</FONT>> color="#ffc107" fillcolor="#fff3cd" fontcolor="#856404"]
+		layer_24 [label=<<B>C3k2</B><BR/><FONT POINT-SIZE='10'>args: 1024, True</FONT>> color="#6c757d" fillcolor="#e9ecef" fontcolor="#333333"]
+		layer_25 [label=<<B>TFPN_Fusion</B><BR/><FONT POINT-SIZE='10'>args: 1024</FONT>> color="#ffc107" fillcolor="#fff3cd" fontcolor="#856404"]
+		layer_26 [label=<<B>Detect_ReID</B><BR/><FONT POINT-SIZE='10'>args: nc, 128</FONT>> color="#ffc107" fillcolor="#fff3cd" fontcolor="#856404"]
+	}
+	input [label=<<B>Input Image</B><BR/><FONT POINT-SIZE="10">C, H, W</FONT>> color="#17a2b8" fillcolor="#d1ecf1" fontcolor="#0c5460" shape=invhouse]
+	input -> layer_0
+	layer_0 -> layer_1
+	layer_1 -> layer_2
+	layer_2 -> layer_3
+	layer_3 -> layer_4
+	layer_4 -> layer_5
+	layer_5 -> layer_6
+	layer_6 -> layer_7
+	layer_7 -> layer_8
+	layer_8 -> layer_9
+	layer_9 -> layer_10
+	layer_10 -> layer_11
+	layer_11 -> layer_12
+	layer_6 -> layer_12
+	layer_12 -> layer_13
+	layer_13 -> layer_14
+	layer_14 -> layer_15
+	layer_4 -> layer_15
+	layer_15 -> layer_16
+	layer_16 -> layer_17
+	layer_17 -> layer_18
+	layer_18 -> layer_19
+	layer_13 -> layer_19
+	layer_19 -> layer_20
+	layer_20 -> layer_21
+	layer_21 -> layer_22
+	layer_22 -> layer_23
+	layer_10 -> layer_23
+	layer_13 -> layer_23
+	layer_23 -> layer_24
+	layer_24 -> layer_25
+	layer_17 -> layer_26
+	layer_21 -> layer_26
+	layer_25 -> layer_26
+}
