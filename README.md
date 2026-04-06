@@ -60,7 +60,18 @@ pip install albumentations faster-coco-eval
 
 ## 3. 运行指南
 
-### A. 模型测试 (验证架构)
+### 🚢 A. 单帧目标检测 (无跟踪)
+新增了独立的 `detect_ship.py` 脚本，可快速对单张图像或文件夹进行船只检测，不包含时序跟踪功能。
+```bash
+# 基础用法：自动寻找默认模型进行检测
+python detect_ship.py --source import_data/images/train/66.png
+
+# 指定模型权重与输出目录，并调整置信度阈值
+python detect_ship.py --weights runs/detect/sar_full_temporal_innovation_train4/weights/best.pt --source my_images/ --output my_results/ --conf 0.25
+```
+*检测结果可视化图片将保存在指定的 `output` 文件夹下的 `predict` 目录中。*
+
+### B. 模型测试 (验证架构)
 运行以下脚本以验证模型架构是否正确加载，并测试前向推理：
 ```bash
 python test_sar_model.py
